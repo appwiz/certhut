@@ -1,4 +1,8 @@
+import sslChecker from "ssl-checker";
+
+
 exports.handler = async function(event, context) {
-    console.log(event);
-    console.log(context);
+    const details = async (hostname: string) => await sslChecker("rohand.com");
+
+    return details;
 }
