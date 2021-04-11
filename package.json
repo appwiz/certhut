@@ -17,6 +17,6 @@
   },
   "homepage": "https://github.com/appwiz/certhut#readme",
   "dependencies": {
-    "ssl-checker": "^2.0.7"
+    "check-cert-expiration": "^3.1.0"
   }
 }
