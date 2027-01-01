@@ -1,0 +1,18 @@
+{
+  "name": "certhut-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tests that run certhut in AWS Emulator",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "test": "node --test cert-expiration.test.js && sh run.sh"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.1200.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.1200.0",
+    "@aws-sdk/client-iam": "^3.1200.0",
+    "@aws-sdk/client-lambda": "^3.1200.0",
+    "@aws-sdk/client-sts": "^3.1200.0",
+    "node-forge": "^1.7.0"
+  }
+}

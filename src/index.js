@@ -1,6 +1,6 @@
 'use strict';
 
-const checkCertExpiration = require('check-cert-expiration');
+const checkCertExpiration = require('./cert-expiration');
 
 exports.handler = async function(event, context) {
     return getDetails(event.domain);

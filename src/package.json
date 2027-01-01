@@ -15,8 +15,5 @@
   "bugs": {
     "url": "https://github.com/appwiz/certhut/issues"
   },
-  "homepage": "https://github.com/appwiz/certhut#readme",
-  "dependencies": {
-    "check-cert-expiration": "^3.1.0"
-  }
+  "homepage": "https://github.com/appwiz/certhut#readme"
 }
