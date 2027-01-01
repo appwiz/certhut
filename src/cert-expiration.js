@@ -11,8 +11,11 @@ function parseTarget(target) {
     if (typeof target !== 'string') {
         throw new TypeError(`expected a hostname or an https URL, got ${target}`);
     }
+    target = target.trim();
 
-    const url = new URL(target.includes('://') ? target : `https://${target}`);
+    // Only a scheme at the very start is the target's own: a hostname can be
+    // followed by a path or a query that contains one.
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(target) ? target : `https://${target}`);
     if (url.protocol !== 'https:') {
         throw new Error(`cannot check ${target}: only https is supported`);
     }
