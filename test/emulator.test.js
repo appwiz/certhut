@@ -93,6 +93,7 @@ describe('src/ deployed by deploy.sh', { timeout: 60_000 }, () => {
         assert.equal(result.functionError, 'Unhandled');
         // The lookup is made by cert-expiration.js, so deploy.sh packaged it
         // next to the handler.
+        assert.equal(result.payload.errorType, 'CHECK_CERT_EXPIRATION_COMM');
         assert.match(result.payload.errorMessage, /ENOTFOUND/);
         // No details line means no datapoint: a failed check is missing data.
         assert.deepEqual(infoLines(result.output), []);
@@ -102,7 +103,7 @@ describe('src/ deployed by deploy.sh', { timeout: 60_000 }, () => {
         const result = await invoke(FUNCTION, {});
 
         assert.equal(result.functionError, 'Unhandled');
-        assert.equal(result.payload.errorType, 'TypeError');
+        assert.equal(result.payload.errorType, 'CHECK_CERT_EXPIRATION_URL_PARSE');
         assert.deepEqual(infoLines(result.output), []);
     });
 });

@@ -6,19 +6,35 @@ const tls = require('node:tls');
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+// Errors carry the names that the check-cert-expiration package gave them,
+// which this code replaced. Lambda reports an error's name as the errorType
+// of a failed invocation.
+function named(name, err) {
+    err.name = name;
+    return err;
+}
+
 // A target is a hostname ("example.com") or an https URL. The port is 443
 // unless the URL names another one.
 function parseTarget(target) {
-    if (typeof target !== 'string') {
-        throw new TypeError(`expected a hostname or an https URL, got ${target}`);
-    }
-    target = target.trim();
+    let url;
+    try {
+        if (typeof target !== 'string') {
+            throw new TypeError(`expected a hostname or an https URL, got ${target}`);
+        }
+        target = target.trim();
 
-    // Only a scheme at the very start is the target's own: a hostname can be
-    // followed by a path or a query that contains one.
-    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(target) ? target : `https://${target}`);
+        // Only a scheme at the very start is the target's own: a hostname can
+        // be followed by a path or a query that contains one.
+        url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(target) ? target : `https://${target}`);
+    } catch (err) {
+        throw named('CHECK_CERT_EXPIRATION_URL_PARSE', err);
+    }
     if (url.protocol !== 'https:') {
-        throw new Error(`cannot check ${target}: only https is supported`);
+        throw named(
+            'CHECK_CERT_EXPIRATION_BAD_PROTOCOL',
+            new Error(`cannot check ${target}: only https is supported`)
+        );
     }
 
     // URL keeps the brackets around an IPv6 address.
@@ -45,7 +61,9 @@ async function checkCertExpiration(target) {
     const servername = net.isIP(hostname) ? undefined : hostname;
     const socket = tls.connect({ host: hostname, port, servername });
     try {
-        await once(socket, 'secureConnect');
+        await once(socket, 'secureConnect').catch((err) => {
+            throw named('CHECK_CERT_EXPIRATION_COMM', err);
+        });
 
         const certificate = socket.getPeerCertificate(true);
         const validTo = new Date(certificate.valid_to);

@@ -52,13 +52,17 @@ describe('checking a certificate over TLS', () => {
         });
     });
 
+    // The error names are the ones the check-cert-expiration package used.
+    // Lambda reports them as the errorType of a failed invocation.
     it('rejects a target that is not https', async () => {
-        await assert.rejects(checkCertExpiration(`http://localhost:${healthy.port}`));
+        await assert.rejects(checkCertExpiration(`http://localhost:${healthy.port}`), {
+            name: 'CHECK_CERT_EXPIRATION_BAD_PROTOCOL',
+        });
     });
 
     it('rejects a missing target, saying what it expected', async () => {
         await assert.rejects(checkCertExpiration(undefined), {
-            name: 'TypeError',
+            name: 'CHECK_CERT_EXPIRATION_URL_PARSE',
             message: /hostname or an https URL/,
         });
     });
@@ -68,7 +72,10 @@ describe('checking a certificate over TLS', () => {
             issue({ name: 'localhost', notBefore: fromNow(-2 * DAY), notAfter: fromNow(-DAY), issuer: authority })
         );
 
-        await assert.rejects(checkCertExpiration(`https://localhost:${port}`), { code: 'CERT_HAS_EXPIRED' });
+        await assert.rejects(checkCertExpiration(`https://localhost:${port}`), {
+            name: 'CHECK_CERT_EXPIRATION_COMM',
+            code: 'CERT_HAS_EXPIRED',
+        });
     });
 
     it('rejects a certificate from an authority the runtime does not trust', async () => {
@@ -78,6 +85,7 @@ describe('checking a certificate over TLS', () => {
         );
 
         await assert.rejects(checkCertExpiration(`https://localhost:${port}`), {
+            name: 'CHECK_CERT_EXPIRATION_COMM',
             code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
         });
     });
