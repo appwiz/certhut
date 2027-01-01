@@ -108,6 +108,12 @@ describe('reading the target', () => {
             connectsTo: { host: 'example.com', port: 0, servername: 'example.com' },
             reports: 'example.com',
         },
+        {
+            why: 'a hostname is reported as the caller wrote it',
+            target: 'Example.com',
+            connectsTo: toExampleCom,
+            reports: 'Example.com',
+        },
     ];
 
     for (const { why, target, connectsTo, reports } of cases) {

@@ -17,17 +17,24 @@ function parseTarget(target) {
         throw new Error(`cannot check ${target}: only https is supported`);
     }
 
-    return { host: url.hostname, port: url.port === '' ? 443 : Number(url.port) };
+    return {
+        hostname: url.hostname,
+        port: url.port === '' ? 443 : Number(url.port),
+        // A bare hostname is reported as the caller wrote it, not in the
+        // lower-case form it is looked up by, so that its name in the log
+        // line, and in the metrics made from that line, does not change.
+        host: /[:/?#]/.test(target) ? url.hostname : target,
+    };
 }
 
 // Connects to the target and resolves with the expiry of the certificate it
 // serves. The certificate is verified as usual, so one that has expired or
 // that the runtime does not trust rejects instead of resolving.
 async function checkCertExpiration(target) {
-    const { host, port } = parseTarget(target);
+    const { host, hostname, port } = parseTarget(target);
 
     // tls.connect sends no server name unless it is given one.
-    const socket = tls.connect({ host, port, servername: host });
+    const socket = tls.connect({ host: hostname, port, servername: hostname });
     try {
         await once(socket, 'secureConnect');
 
