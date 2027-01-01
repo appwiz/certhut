@@ -1,7 +1,6 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { before, describe, it } = require('node:test');
@@ -14,10 +13,9 @@ const {
     PutLogEventsCommand,
     PutMetricFilterCommand,
 } = require('@aws-sdk/client-cloudwatch-logs');
-const { GetFunctionConfigurationCommand, waitUntilFunctionUpdatedV2 } = require('@aws-sdk/client-lambda');
 
+const { deploy } = require('./cdk');
 const {
-    assertCliUsesEmulator,
     assertEmulator,
     cloudwatch,
     createFunction,
@@ -25,18 +23,17 @@ const {
     functionOutputInLogs,
     ignoreMissing,
     invoke,
-    lambda,
     logs,
     zipOf,
 } = require('./helpers');
 
 const SRC = path.join(__dirname, '..', 'src');
 
-// The comment in src/index.js says a CloudWatch Logs metric filter turns the
-// handler's log line into metrics. That filter is not defined in this
-// repository. This is the form these tests assume: the days left, per host.
-// The namespace is new for each run, so that datapoints from earlier runs
-// against the same emulator do not count.
+// The metric filter that infra/lib/certhut-stack.js puts on the function's log
+// group turns the handler's log line into a metric: the days left, per host.
+// This is that filter under another name and namespace. The namespace is new
+// for each run, so that datapoints from earlier runs against the same
+// emulator do not count.
 const DAYS_LEFT_FILTER = {
     filterName: 'certhut-days-left',
     filterPattern: '{ $.daysLeft = * }',
@@ -54,44 +51,17 @@ const infoLines = (output) => output.filter(({ level }) => level === 'INFO').map
 
 before(assertEmulator);
 
-describe('src/ deployed by deploy.sh', { timeout: 60_000 }, () => {
-    // The function name is fixed in deploy.sh.
+describe('src/ deployed by the stack in infra/', { timeout: 60_000 }, () => {
+    // The function name is set in infra/config.js.
     const FUNCTION = 'certhut-scanner';
-    let placeholder;
-    let deploy;
-    let deployed;
 
-    before(async () => {
-        assertCliUsesEmulator();
-
-        // deploy.sh updates a function that already exists.
-        placeholder = await createFunction({
-            name: FUNCTION,
-            zip: zipOf({ 'index.js': 'exports.handler = async () => "placeholder";\n' }),
-        });
-        deploy = spawnSync('sh', ['deploy.sh'], {
-            cwd: SRC,
-            encoding: 'utf8',
-            stdio: ['ignore', 'ignore', 'pipe'],
-        });
-        await waitUntilFunctionUpdatedV2(
-            { client: lambda, maxWaitTime: 60, minDelay: 0.25, maxDelay: 1 },
-            { FunctionName: FUNCTION }
-        );
-        deployed = await lambda.send(new GetFunctionConfigurationCommand({ FunctionName: FUNCTION }));
-    }, { timeout: 120_000 });
-
-    it('replaces the function code and removes its zip', () => {
-        assert.equal(deploy.status, 0, deploy.stderr);
-        assert.notEqual(deployed.CodeSha256, placeholder.CodeSha256);
-        assert.equal(fs.existsSync(path.join(SRC, 'certhut-function.zip')), false);
-    });
+    before(deploy, { timeout: 300_000 });
 
     it('fails the invocation when the domain does not resolve, and logs no certificate details', async () => {
         const result = await invoke(FUNCTION, { domain: 'does-not-exist.invalid' });
 
         assert.equal(result.functionError, 'Unhandled');
-        // The lookup is made by cert-expiration.js, so deploy.sh packaged it
+        // The lookup is made by cert-expiration.js, so the stack packaged it
         // next to the handler.
         assert.equal(result.payload.errorType, 'CHECK_CERT_EXPIRATION_COMM');
         assert.match(result.payload.errorMessage, /ENOTFOUND/);

@@ -1,6 +1,7 @@
 #!/bin/sh
-# Runs emulator.test.js against a throwaway AWS Emulator container, so every run
-# starts from empty state. Needs Docker, the AWS CLI and zip.
+# Runs emulator.test.js and stack.test.js against a throwaway AWS Emulator
+# container, so every run starts from empty state. Needs Docker, the AWS CLI,
+# zip, and the packages of ../infra (npm ci there first).
 #
 #   CERTHUT_EMULATOR_PORT   port for the emulator (default 9397)
 #   EMULATOR_REBUILD=1      rebuild the image from the latest emulator release
@@ -79,4 +80,5 @@ unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE AWS_
     AWS_CONTAINER_CREDENTIALS_FULL_URI AWS_CONTAINER_AUTHORIZATION_TOKEN
 
 cd "$here"
-node --test emulator.test.js
+# One file at a time: both deploy the stack.
+node --test --test-concurrency=1 emulator.test.js stack.test.js

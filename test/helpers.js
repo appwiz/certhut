@@ -23,8 +23,7 @@ const { GetCallerIdentityCommand, STSClient } = require('@aws-sdk/client-sts');
 // Every request to AWS Emulator runs in this account.
 const EMULATOR_ACCOUNT = '000000000000';
 
-// deploy.sh only uploads code, so the function's runtime is not recorded in
-// this repository. Keep this in step with the deployed function.
+// Keep this in step with the runtime in infra/config.js.
 const RUNTIME = 'nodejs24.x';
 
 const ROLE = 'certhut-test-lambda';
@@ -63,8 +62,8 @@ async function assertEmulator() {
     assert.equal(Account, EMULATOR_ACCOUNT, 'these tests only run against AWS Emulator');
 }
 
-// deploy.sh calls the AWS CLI, a separate program that reads the same
-// environment. Check where it points before letting the script deploy.
+// The AWS CLI and the CDK CLI are separate programs that read the same
+// environment. Check where it points before letting either deploy.
 function assertCliUsesEmulator() {
     const account = execFileSync(
         'aws',
