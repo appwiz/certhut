@@ -114,6 +114,12 @@ describe('reading the target', () => {
             connectsTo: toExampleCom,
             reports: 'Example.com',
         },
+        {
+            why: 'an IPv6 address comes out of its brackets and is sent no server name',
+            target: 'https://[::1]:8443',
+            connectsTo: { host: '::1', port: 8443, servername: undefined },
+            reports: '::1',
+        },
     ];
 
     for (const { why, target, connectsTo, reports } of cases) {

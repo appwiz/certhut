@@ -1,6 +1,7 @@
 'use strict';
 
 const { once } = require('node:events');
+const net = require('node:net');
 const tls = require('node:tls');
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -17,13 +18,16 @@ function parseTarget(target) {
         throw new Error(`cannot check ${target}: only https is supported`);
     }
 
+    // URL keeps the brackets around an IPv6 address.
+    const hostname = url.hostname.replace(/^\[|\]$/g, '');
+
     return {
-        hostname: url.hostname,
+        hostname,
         port: url.port === '' ? 443 : Number(url.port),
         // A bare hostname is reported as the caller wrote it, not in the
         // lower-case form it is looked up by, so that its name in the log
         // line, and in the metrics made from that line, does not change.
-        host: /[:/?#]/.test(target) ? url.hostname : target,
+        host: /[:/?#]/.test(target) ? hostname : target,
     };
 }
 
@@ -33,8 +37,10 @@ function parseTarget(target) {
 async function checkCertExpiration(target) {
     const { host, hostname, port } = parseTarget(target);
 
-    // tls.connect sends no server name unless it is given one.
-    const socket = tls.connect({ host: hostname, port, servername: hostname });
+    // tls.connect sends no server name unless it is given one. A server name
+    // has to be a DNS name, so an address gets none.
+    const servername = net.isIP(hostname) ? undefined : hostname;
+    const socket = tls.connect({ host: hostname, port, servername });
     try {
         await once(socket, 'secureConnect');
 
