@@ -9,7 +9,6 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 port=${CERTHUT_EMULATOR_PORT:-9397}
 name=certhut-test-emulator-$port
-files=$HOME/.aws/emulator/$port
 
 docker info >/dev/null 2>&1 || {
     echo "Docker is not running (with Colima: colima start)" >&2
@@ -25,11 +24,17 @@ if [ -n "${EMULATOR_REBUILD:-}" ] || ! docker image inspect aws-emulator >/dev/n
     docker build --pull --no-cache --build-arg TARGETARCH="$arch" -t aws-emulator "$here/emulator"
 fi
 
-# Created first, or Docker creates it owned by root and the SDK cannot read it.
-mkdir -p "$files"
 docker network create aws-emulator >/dev/null 2>&1 || true
 docker rm -f "$name" >/dev/null 2>&1 || true
-trap 'docker stop "$name" >/dev/null 2>&1 || true' EXIT
+
+# The emulator writes its certificate and credentials into a folder that is new
+# for every run. In a folder where an earlier emulator was killed, as an
+# interrupted run leaves it, the next one can fail to start. The folder is
+# created here, or Docker creates it owned by root and the SDK cannot read it.
+mkdir -p "$HOME/.aws/emulator"
+rm -rf "$HOME/.aws/emulator/certhut-test-$port".*
+files=$(mktemp -d "$HOME/.aws/emulator/certhut-test-$port.XXXXXX")
+trap 'docker stop "$name" >/dev/null 2>&1 || true; rm -rf "$files"' EXIT
 
 # The emulator writes its credentials and certificate into the mounted folder.
 # On Linux it can only do that as the user who owns the folder. Docker Desktop
