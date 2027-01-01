@@ -1,1 +1,1 @@
-zip -r certhut-function.zip node_modules *.js && aws lambda update-function-code --function-name certhut-scanner --zip-file fileb://certhut-function.zip && rm certhut-function.zip
+zip -r certhut-function.zip *.js && aws lambda update-function-code --function-name certhut-scanner --zip-file fileb://certhut-function.zip && rm certhut-function.zip
