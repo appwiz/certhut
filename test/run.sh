@@ -31,9 +31,17 @@ docker network create aws-emulator >/dev/null 2>&1 || true
 docker rm -f "$name" >/dev/null 2>&1 || true
 trap 'docker stop "$name" >/dev/null 2>&1 || true' EXIT
 
+# The emulator writes its credentials and certificate into the mounted folder.
+# On Linux it can only do that as the user who owns the folder. Docker Desktop
+# and Colima map ownership themselves.
+user=
+if [ "$(uname -s)" = Linux ]; then
+    user="--user $(id -u):$(id -g)"
+fi
+
 # Published on loopback only, with telemetry off. The idle timeout stops the
 # container if this script is killed before it can.
-docker run -d --rm --name "$name" \
+docker run -d --rm --name "$name" $user \
     --network aws-emulator \
     --cap-drop ALL --security-opt no-new-privileges --read-only \
     -e EMULATOR_TELEMETRY=off \
