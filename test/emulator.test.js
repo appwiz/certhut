@@ -61,7 +61,7 @@ describe('src/ deployed by the stack in infra/', { timeout: 60_000 }, () => {
         const result = await invoke(FUNCTION, { domain: 'does-not-exist.invalid' });
 
         assert.equal(result.functionError, 'Unhandled');
-        // The lookup is made by cert-expiration.js, so deploy.sh packaged it
+        // The lookup is made by cert-expiration.js, so the stack packaged it
         // next to the handler.
         assert.match(result.payload.errorMessage, /ENOTFOUND/);
         // No details line means no datapoint: a failed check is missing data.
