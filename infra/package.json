@@ -1,0 +1,17 @@
+{
+  "name": "certhut-infra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AWS CDK app that deploys certhut",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "test": "node --test test/certhut-stack.test.js"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.280.1",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "aws-cdk": "2.1153.0"
+  }
+}
