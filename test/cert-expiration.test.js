@@ -97,6 +97,18 @@ describe('reading the target', () => {
             reports: 'example.com',
         },
         {
+            why: 'space around the target is ignored',
+            target: ' example.com ',
+            connectsTo: toExampleCom,
+            reports: 'example.com',
+        },
+        {
+            why: 'a scheme further into the target is not taken for its own',
+            target: 'example.com/?next=http://other.example',
+            connectsTo: toExampleCom,
+            reports: 'example.com',
+        },
+        {
             why: 'an https URL is checked on the port it names',
             target: 'https://example.com:8443/status',
             connectsTo: { host: 'example.com', port: 8443, servername: 'example.com' },
