@@ -102,6 +102,12 @@ describe('reading the target', () => {
             connectsTo: { host: 'example.com', port: 8443, servername: 'example.com' },
             reports: 'example.com',
         },
+        {
+            why: 'port 0 is not replaced by 443',
+            target: 'https://example.com:0',
+            connectsTo: { host: 'example.com', port: 0, servername: 'example.com' },
+            reports: 'example.com',
+        },
     ];
 
     for (const { why, target, connectsTo, reports } of cases) {

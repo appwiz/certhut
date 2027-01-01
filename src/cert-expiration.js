@@ -17,7 +17,7 @@ function parseTarget(target) {
         throw new Error(`cannot check ${target}: only https is supported`);
     }
 
-    return { host: url.hostname, port: Number(url.port) || 443 };
+    return { host: url.hostname, port: url.port === '' ? 443 : Number(url.port) };
 }
 
 // Connects to the target and resolves with the expiry of the certificate it
