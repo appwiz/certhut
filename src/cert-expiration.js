@@ -1,7 +1,7 @@
 'use strict';
 
-const { once } = require('events');
-const tls = require('tls');
+const { once } = require('node:events');
+const tls = require('node:tls');
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
