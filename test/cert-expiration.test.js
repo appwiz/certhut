@@ -52,22 +52,6 @@ describe('checking a certificate over TLS', () => {
         });
     });
 
-    // Port 443 cannot be served from a test, so this one watches the connection being made.
-    it('checks port 443 when the target is a bare hostname', async (t) => {
-        const connect = t.mock.method(tls, 'connect', () => {
-            const socket = new EventEmitter();
-            socket.destroy = () => {};
-            setImmediate(() => socket.emit('error', new Error('no connection in this test')));
-            return socket;
-        });
-
-        await assert.rejects(checkCertExpiration('example.com'), /no connection in this test/);
-
-        assert.deepEqual(connect.mock.calls[0].arguments, [
-            { host: 'example.com', port: 443, servername: 'example.com' },
-        ]);
-    });
-
     it('rejects a target that is not https', async () => {
         await assert.rejects(checkCertExpiration(`http://localhost:${healthy.port}`));
     });
@@ -97,4 +81,43 @@ describe('checking a certificate over TLS', () => {
             code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
         });
     });
+});
+
+// Port 443 cannot be served from a test. These replace the connection with one
+// that succeeds, and look at where it was made and which host is reported.
+describe('reading the target', () => {
+    const CERTIFICATE = { valid_to: 'Jun 15 08:18:58 2031 GMT', issuerCertificate: { fingerprint: 'AA:BB' } };
+    const toExampleCom = { host: 'example.com', port: 443, servername: 'example.com' };
+
+    const cases = [
+        {
+            why: 'a bare hostname is checked on port 443',
+            target: 'example.com',
+            connectsTo: toExampleCom,
+            reports: 'example.com',
+        },
+        {
+            why: 'an https URL is checked on the port it names',
+            target: 'https://example.com:8443/status',
+            connectsTo: { host: 'example.com', port: 8443, servername: 'example.com' },
+            reports: 'example.com',
+        },
+    ];
+
+    for (const { why, target, connectsTo, reports } of cases) {
+        it(why, async (t) => {
+            const connect = t.mock.method(tls, 'connect', () => {
+                const socket = new EventEmitter();
+                socket.getPeerCertificate = () => CERTIFICATE;
+                socket.destroy = () => {};
+                setImmediate(() => socket.emit('secureConnect'));
+                return socket;
+            });
+
+            const details = await checkCertExpiration(target);
+
+            assert.deepEqual(connect.mock.calls[0].arguments, [connectsTo]);
+            assert.equal(details.host, reports);
+        });
+    }
 });
