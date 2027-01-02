@@ -32,3 +32,22 @@ In `test/`, `npm test` runs two sets of tests:
 - `emulator.test.js` and `stack.test.js` run in [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/), a local emulator of the AWS APIs. They deploy the stack of `infra/` there with the CDK CLI, so `infra/` needs its packages installed, and then use what it created: the function, its log group, the schedules, the metric filter and the dashboard. They need Docker, the AWS CLI and `zip`. A throwaway emulator container is started for the run and stopped afterwards. The first run builds the emulator's Docker image (about 2.3 GB). Run `EMULATOR_REBUILD=1 npm test` to rebuild it from the latest emulator release.
 
 Function code in the emulator cannot reach hosts outside the emulator, so the emulator tests that need a successful check replace `cert-expiration.js` with `test/fake-cert-expiration.js`.
+
+## Claude Code cloud sessions
+
+`.claude/cloud/` sets up a [Claude Code cloud session](https://code.claude.com/docs/en/cloud-environments) to run the tests. Such a session has Docker installed. The scripts add the rest:
+
+- `setup.sh` installs `zip` and the AWS CLI and builds the emulator's Docker image. It runs when the environment is first used, and the environment keeps what it left on disk for later sessions.
+- `session-start.sh` starts the Docker daemon and installs the packages of `infra/` and `test/`. Where the session's Node.js lacks `tls.setDefaultCACertificates`, it switches the session to the Node.js 24 in `/opt/node24`. A hook in `.claude/settings.json` runs it when a session starts or resumes. Outside a cloud session it does nothing.
+
+The environment is set up at claude.ai/code, not in this repository. It needs:
+
+- Network access set to Limited with package managers allowed, and `downloads.aws.com` added to the allowed domains. The emulator's Dockerfile downloads the emulator from there.
+- This setup script, which finds the clone and runs `setup.sh` from it:
+
+        #!/bin/bash
+        script=.claude/cloud/setup.sh
+        [ -f "$script" ] || script=$(find / -xdev -path '*/.claude/cloud/setup.sh' -print -quit 2>/dev/null)
+        exec bash "${script:?certhut is not cloned on this machine}"
+
+To find out whether an environment works, start a session in it and ask Claude to follow `.claude/cloud/check.md`. It goes through what the two scripts did, checks the network and runs the tests, and reports what it found.
