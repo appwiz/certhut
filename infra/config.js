@@ -6,18 +6,16 @@ const logs = require('aws-cdk-lib/aws-logs');
 
 // What `cdk deploy` deploys.
 //
-// Only the function name is known to match what runs today. The repository
-// never recorded the rest, so every other value is marked EXAMPLE or ASSUMED.
-// Check each of them against the deployed function before the first
-// deployment.
+// The function name, the domains and the rate are those of the certhut that
+// was set up by hand in 2021 and that this stack replaced. Nothing else about
+// that one was recorded, so the other values are marked ASSUMED.
 module.exports = {
-    // The function that exists today.
     functionName: 'certhut-scanner',
 
-    // EXAMPLE. Reserved names in place of the real domains. Each is a
-    // hostname or an https URL, and is checked once every `checkEvery`.
-    domains: ['example.com', 'example.org'],
-    checkEvery: Duration.days(1),
+    // Each is a hostname or an https URL, and is checked once every
+    // `checkEvery`.
+    domains: ['rohand.com'],
+    checkEvery: Duration.hours(1),
 
     // ASSUMED. The runtime and the timeout are the ones that the tests in
     // test/ give their functions. The memory size is Lambda's default.
@@ -32,6 +30,6 @@ module.exports = {
     // namespace, with the dimension `host`.
     metricNamespace: 'Certhut',
 
-    // ASSUMED to be unused: no dashboard is known to exist.
+    // Not the name of the earlier dashboard, which was CertHut.
     dashboardName: 'certhut',
 };
