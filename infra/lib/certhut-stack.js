@@ -82,6 +82,8 @@ class CerthutStack extends Stack {
         new cloudwatch.Dashboard(this, 'Dashboard', {
             dashboardName,
             defaultInterval: dashboardTimeRange,
+            // Left to itself, CloudWatch picks a period to suit the time range
+            // that is shown, in place of the one the graphs are given here.
             periodOverride: cloudwatch.PeriodOverride.INHERIT,
             widgets: [
                 [new cloudwatch.GraphWidget({

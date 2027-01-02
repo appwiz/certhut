@@ -182,6 +182,11 @@ describe('the dashboard', () => {
         assert.deepEqual([...new Set(periods)], [6 * 60 * 60]);
     });
 
+    it('keeps that period whatever time range is shown', () => {
+        // Left to itself, CloudWatch picks a period to suit the time range.
+        assert.equal(body.periodOverride, 'inherit');
+    });
+
     it('marks the timeout on the duration graph', () => {
         const duration = widgets.find((widget) => seriesOf(widget).some(([, metric]) => metric === 'Duration'));
 
