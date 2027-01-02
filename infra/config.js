@@ -23,8 +23,10 @@ module.exports = {
     memorySize: 128,
     timeout: Duration.seconds(10),
 
-    // ASSUMED. A log group that Lambda creates by itself never expires.
-    logRetention: logs.RetentionDays.INFINITE,
+    // How long the function's log lines are kept. The DaysLeft datapoints
+    // made from them are metrics, which CloudWatch keeps for 15 months
+    // whatever this is.
+    logRetention: logs.RetentionDays.THREE_MONTHS,
 
     // ASSUMED. The days left are published as the metric DaysLeft in this
     // namespace, with the dimension `host`.
