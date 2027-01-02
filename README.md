@@ -49,3 +49,5 @@ The environment is set up at claude.ai/code, not in this repository. It needs:
         script=.claude/cloud/setup.sh
         [ -f "$script" ] || script=$(find / -xdev -path '*/.claude/cloud/setup.sh' -print -quit 2>/dev/null)
         exec bash "${script:?certhut is not cloned on this machine}"
+
+To find out whether an environment works, start a session in it and ask Claude to follow `.claude/cloud/check.md`. It goes through what the two scripts did, checks the network and runs the tests, and reports what it found.
