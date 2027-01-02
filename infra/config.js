@@ -34,4 +34,7 @@ module.exports = {
 
     // Not the name of the earlier dashboard, which was CertHut.
     dashboardName: 'certhut',
+
+    // The time range that the dashboard shows when it is opened.
+    dashboardTimeRange: Duration.hours(12),
 };

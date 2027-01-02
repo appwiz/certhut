@@ -8,7 +8,7 @@ A check that fails (the host does not resolve, or its certificate has expired or
 
 `infra/` is an [AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/home.html) app that defines everything certhut runs on: the function with its role and log group, the schedule, the metric filter, and a CloudWatch dashboard of the days left for each host and of the function's invocations, errors and duration.
 
-What is deployed is set in `infra/config.js`: the domains, how often they are checked, the function's settings and the names of things. The function's settings in it are assumptions, each marked as such.
+What is deployed is set in `infra/config.js`: the domains, how often they are checked, the function's settings, the names of things and the time range that the dashboard opens with. The function's settings in it are assumptions, each marked as such.
 
     cd infra && npm ci
     npx cdk synth     # writes the CloudFormation template to cdk.out/, without AWS credentials

@@ -23,6 +23,7 @@ const PROPS = {
     checkEvery: Duration.hours(6),
     metricNamespace: 'NamespaceUnderTest',
     dashboardName: 'dashboard-under-test',
+    dashboardTimeRange: Duration.days(3),
 };
 
 function synth(props = PROPS) {
@@ -43,11 +44,11 @@ function only(template, type) {
 
 // The body is a CloudFormation join, because it refers to the function and the
 // region. References are replaced by their logical ID.
-function dashboardWidgets(template) {
+function dashboardBody(template) {
     const body = only(template, 'AWS::CloudWatch::Dashboard').properties.DashboardBody;
     const text = body['Fn::Join'][1].map((part) => (typeof part === 'string' ? part : part.Ref)).join('');
 
-    return JSON.parse(text).widgets;
+    return JSON.parse(text);
 }
 
 // What a widget graphs. CloudWatch writes a metric as
@@ -142,11 +143,17 @@ describe('the schedule', () => {
 describe('the dashboard', () => {
     const { template } = synth();
     const fn = only(template, 'AWS::Lambda::Function');
-    const widgets = dashboardWidgets(template);
+    const body = dashboardBody(template);
+    const { widgets } = body;
     const graphed = widgets.flatMap(seriesOf);
 
     it('has the configured name', () => {
         assert.equal(only(template, 'AWS::CloudWatch::Dashboard').properties.DashboardName, 'dashboard-under-test');
+    });
+
+    it('opens on the configured time range', () => {
+        // CloudWatch writes the last three days as -P3D.
+        assert.equal(body.start, '-P3D');
     });
 
     it('graphs the lowest days left of every host that the metric filter publishes, under its name', () => {

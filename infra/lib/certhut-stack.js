@@ -2,7 +2,7 @@
 
 const path = require('node:path');
 
-const { Duration, Stack } = require('aws-cdk-lib');
+const { Stack } = require('aws-cdk-lib');
 const cloudwatch = require('aws-cdk-lib/aws-cloudwatch');
 const events = require('aws-cdk-lib/aws-events');
 const targets = require('aws-cdk-lib/aws-events-targets');
@@ -28,6 +28,7 @@ class CerthutStack extends Stack {
             checkEvery,
             metricNamespace,
             dashboardName,
+            dashboardTimeRange,
         } = props;
 
         if (domains.length === 0) {
@@ -80,7 +81,7 @@ class CerthutStack extends Stack {
 
         new cloudwatch.Dashboard(this, 'Dashboard', {
             dashboardName,
-            defaultInterval: Duration.days(30),
+            defaultInterval: dashboardTimeRange,
             periodOverride: cloudwatch.PeriodOverride.INHERIT,
             widgets: [
                 [new cloudwatch.GraphWidget({
